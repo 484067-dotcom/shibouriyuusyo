@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>志望理由書 添削準備ツール</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 20px; line-height: 1.6; }
+        textarea, input { width: 100%; margin-bottom: 15px; padding: 8px; box-sizing: border-box; }
+        button { background: #1a73e8; color: white; border: none; padding: 10px 20px; font-size: 16px; cursor: pointer; border-radius: 4px; width: 100%; margin-bottom: 10px; }
+        button:hover { background: #1557b0; }
+        .hint { font-size: 0.9em; color: #666; margin-top: -10px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <h2>📝 志望理由書 添削プロンプト作成ツール</h2>
+    <p>必要事項を入力してボタンを押すと、自動的にGemini用の指示文がコピーされます。</p>
+
+    <label>📊 1. アドミッションポリシー（求める学生像）</label>
+    <textarea id="policy" rows="4" placeholder="大学のHPなどからコピーして貼り付けてください"></textarea>
+
+    <label>📏 2. 指定文字数</label>
+    <input type="number" id="length" placeholder="例: 800" value="800">
+
+    <label>✍️ 3. あなたが書いた文章</label>
+    <textarea id="essay" rows="8" placeholder="ここに自分の志望理由書を入力してください"></textarea>
+
+    <button onclick="generateAndCopy()">① コピーしてGeminiを開く</button>
+
+    <script>
+        function generateAndCopy() {
+            const policy = document.getElementById('policy').value;
+            const length = document.getElementById('length').value;
+            const essay = document.getElementById('essay').value;
+
+            if(!policy || !essay) {
+                alert('アドミッションポリシーと自分の文章を入力してください！');
+                return;
+            }
+
+            // AIへの指示文（プロンプト）を自動合成
+            const promptText = `あなたは高校の進路指導のプロフェッショナルです。以下の条件をもとに、私が書いた志望理由書を優しく、かつ的確に添削してください。
+
+【条件】
+・アドミッションポリシー: ${policy}
+・目標文字数: ${length}文字
+
+【私の文章】
+${essay}
+
+【出力フォーマット】
+1. 総評（良かった点、熱意が伝わる部分）
+2. アドミッションポリシーとの合致度（満たしている点、足りない視点）
+3. 文章・構成の改善点（具体例の補強案、誤字脱字など）
+4. 添削例（読みやすく修正した一例）`;
+
+            // クリップボードにコピー
+            navigator.clipboard.writeText(promptText).then(() => {
+                alert('コピーしました！自動的にGeminiの画面を開きます。Ctrl+V（貼り付け）を押してAIに送信してください。');
+                // 学校のGeminiのURLを別タブで開く
+                window.open('https://gemini.google.com/app', '_blank');
+            }).catch(err => {
+                alert('コピーに失敗しました。手動でコピーしてください。');
+            });
+        }
+    </script>
+</body>
+</html>
